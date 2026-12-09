@@ -107,6 +107,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     <div class="logo">AMA <span>Fans</span>｜國內業務面試</div>
     <nav class="tabs" role="tablist" aria-label="頁面分區">
       <button role="tab" data-tab="home" aria-selected="true">首頁</button>
+      <button role="tab" data-tab="admin" aria-selected="false">應徵者後台</button>
       <button role="tab" data-tab="flow" aria-selected="false">面試流程</button>
       <button role="tab" data-tab="questions" aria-selected="false">題庫</button>
       <button role="tab" data-tab="roleplay" aria-selected="false">情境演練</button>
@@ -153,6 +154,21 @@ footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     <div class="card"><h3>② 面試中</h3><p>照「面試流程」計時，問過的題目打勾、記筆記，做 2 題「情境演練」。</p></div>
     <div class="card"><h3>③ 面試後</h3><p>在「評分表」打分，總分自動算出；複製結果傳給董事長決定。</p></div>
   </div>
+</section>
+
+<!-- 後台 -->
+<section class="panel" id="admin" role="tabpanel">
+  <h1>應徵者後台</h1>
+  <p class="muted">應徵者在測驗網頁按「送出」後，資料會存進公司的 Google 試算表，在這裡輸入後台密碼就能看到。密碼只記在這個分頁，關掉瀏覽器就要重新輸入。</p>
+  <div class="card no-print">
+    <div class="row">
+      <div style="flex:1;min-width:200px"><label class="field" for="adKey">後台密碼</label><input type="text" id="adKey" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>
+      <button class="btn" id="adLoad" style="align-self:flex-end">載入名單</button>
+    </div>
+    <p id="adMsg" class="muted" role="status" style="margin:8px 0 0"></p>
+  </div>
+  <div id="adList"></div>
+  <div id="adDetail"></div>
 </section>
 
 <!-- 流程 -->
@@ -225,6 +241,11 @@ footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     </div>
   </div>
   <p id="copyMsg" class="muted" role="status" style="margin-top:8px"></p>
+  <div class="card no-print" id="saveBox" style="display:none;margin-top:12px">
+    <p style="margin:0 0 8px">這位應徵者來自後台：<strong id="saveWho"></strong></p>
+    <button class="btn" id="saveScoreBtn">把評分存回後台</button>
+    <span class="muted" id="saveMsg" role="status" style="margin-left:8px"></span>
+  </div>
 </section>
 
 <!-- 公司 -->
@@ -475,6 +496,69 @@ document.getElementById("clearBtn").addEventListener("click",function(){
   state={}; save(); location.reload();
 });
 document.getElementById("copyPrompt").addEventListener("click",function(){copyText(document.getElementById("aiPrompt").value,document.getElementById("promptMsg"),"已複製");});
+
+/* ---------- 後台 ---------- */
+var BACKEND="__BACKEND_URL__";
+var adRows=[];
+function api(body){
+  return fetch(BACKEND,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json();});
+}
+var adKey=document.getElementById("adKey"),adMsg=document.getElementById("adMsg");
+try{adKey.value=sessionStorage.getItem("ama-admin-key")||"";}catch(e){}
+function loadList(){
+  var k=adKey.value.trim(); if(!k){adMsg.textContent="請先輸入後台密碼。";return;}
+  if(BACKEND.indexOf("https://")!==0){adMsg.textContent="後台還沒接上（尚未設定網址）。";return;}
+  adMsg.textContent="載入中…";
+  api({action:"list",key:k}).then(function(j){
+    if(!j.ok){adMsg.textContent=j.error||"載入失敗";return;}
+    try{sessionStorage.setItem("ama-admin-key",k);}catch(e){}
+    adRows=j.rows||[]; adMsg.textContent="共 "+adRows.length+" 位應徵者（最新的在最上面）。";
+    renderList();
+  }).catch(function(){adMsg.textContent="連線失敗，請稍後再試。";});
+}
+document.getElementById("adLoad").addEventListener("click",loadList);
+adKey.addEventListener("keydown",function(e){if(e.key==="Enter")loadList();});
+function renderList(){
+  document.getElementById("adDetail").innerHTML="";
+  document.getElementById("adList").innerHTML=adRows.length?adRows.map(function(r,i){
+    return '<div class="card" style="cursor:pointer" data-r="'+i+'" tabindex="0" role="button">'+
+      '<div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(r["姓名"])+'　<span class="muted" style="font-weight:400;font-size:15px">'+esc(r["希望區域"])+'｜'+esc(r["業務經驗"])+'</span></h3>'+
+      '<span class="pill">'+esc(r["版本"])+'</span></div>'+
+      '<p class="muted" style="margin:6px 0 0">'+esc(r["送出時間"])+'　認識 AMA '+esc(r["認識AMA"])+'　業務情境 '+esc(r["業務情境"])+'　'+(r["面試評分"]?'<strong style="color:#1f6f43">已評分</strong>':'尚未評分')+'</p></div>';
+  }).join(""):'<p class="muted">目前還沒有人送出。</p>';
+}
+function openRow(i){
+  var r=adRows[i]; if(!r) return;
+  var blocks=[["賣過的產品",r["賣過的產品"]],["選擇題作答",r["選擇題作答"]],["從零開發成交的經驗",r["開發成交經驗"]],["一週安排與記錄方式",r["一週安排與記錄"]],["區域開發對象與名單來源",r["區域開發對象"]],["條件相關回答",r["條件相關回答"]],["想問我們的",r["想問我們的"]]];
+  if(r["面試評分"]) blocks.push(["已存的面試評分",r["面試評分"]]);
+  document.getElementById("adList").innerHTML="";
+  document.getElementById("adDetail").innerHTML='<div class="row no-print" style="margin-bottom:10px"><button class="btn ghost" id="adBack">← 回名單</button><button class="btn" id="adUse">用這位開始評分 →</button></div>'+
+    '<div class="card"><h2 style="margin:0 0 6px">'+esc(r["姓名"])+'</h2><p class="muted">'+esc(r["版本"])+'｜'+esc(r["希望區域"])+'｜'+esc(r["業務經驗"])+'｜送出：'+esc(r["送出時間"])+'</p>'+
+    '<p>認識 AMA：<strong>'+esc(r["認識AMA"])+'</strong>　業務情境：<strong>'+esc(r["業務情境"])+'</strong></p></div>'+
+    blocks.map(function(b){return '<div class="card"><h3>'+esc(b[0])+'</h3><p style="white-space:pre-wrap;margin:0">'+esc(b[1]||"（未填）")+'</p></div>';}).join("");
+  document.getElementById("adBack").addEventListener("click",renderList);
+  document.getElementById("adUse").addEventListener("click",function(){
+    if(state.info&&state.info.cName&&state.info.cName!==r["姓名"]&&!confirm("評分表目前是「"+state.info.cName+"」的資料，要清除後改評這位嗎？")) return;
+    state={info:{cName:r["姓名"],cDate:new Date().toISOString().slice(0,10)},adminId:r["編號"]}; save(); location.hash="score"; location.reload();
+  });
+  window.scrollTo(0,0);
+}
+document.getElementById("adList").addEventListener("click",function(e){var c=e.target.closest("[data-r]");if(c)openRow(Number(c.dataset.r));});
+document.getElementById("adList").addEventListener("keydown",function(e){if(e.key==="Enter"){var c=e.target.closest("[data-r]");if(c)openRow(Number(c.dataset.r));}});
+if(state.adminId){
+  document.getElementById("saveBox").style.display="";
+  document.getElementById("saveWho").textContent=(state.info&&state.info.cName)||"";
+}
+document.getElementById("saveScoreBtn").addEventListener("click",function(){
+  var m=document.getElementById("saveMsg"),k=adKey.value.trim()||(function(){try{return sessionStorage.getItem("ama-admin-key")||"";}catch(e){return "";}})();
+  if(!k){m.textContent="請先到「應徵者後台」輸入密碼。";return;}
+  var r=calc(),lines=["總分 "+(r.done?r.total:"未評完")+"｜"+r.verdict+"｜面試官："+((state.info&&state.info.cInterviewer)||"")];
+  DIMS.forEach(function(d){lines.push(d[1]+"："+(state.score[d[0]]||"-")+" 分"+(state.dnote[d[0]]?"（"+state.dnote[d[0]].replace(/\s+/g," ")+"）":""));});
+  var vs=VETOS.filter(function(v,x){return state.veto[x];}); if(vs.length) lines.push("一票否決："+vs.join("；"));
+  if(state.info&&state.info.cSummary) lines.push("結論："+state.info.cSummary);
+  m.textContent="儲存中…";
+  api({action:"saveScore",key:k,id:state.adminId,score:lines.join("\n")}).then(function(j){m.textContent=j.ok?"已存回後台試算表 ✓":(j.error||"儲存失敗");}).catch(function(){m.textContent="連線失敗，請稍後再試。";});
+});
 
 /* ---------- 公司 ---------- */
 var CO=[
