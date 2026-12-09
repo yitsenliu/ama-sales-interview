@@ -167,6 +167,10 @@ footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     </div>
     <p id="adMsg" class="muted" role="status" style="margin:8px 0 0"></p>
   </div>
+  <div class="row no-print" id="adViewBar" style="display:none;margin:0 0 10px">
+    <span class="muted">顯示方式：</span>
+    <div class="filters" style="margin:0"><button type="button" data-view="full" aria-pressed="true">完整資料</button><button type="button" data-view="brief" aria-pressed="false">精簡名單</button></div>
+  </div>
   <div id="adList"></div>
   <div id="adDetail"></div>
 </section>
@@ -518,15 +522,32 @@ function loadList(){
 }
 document.getElementById("adLoad").addEventListener("click",loadList);
 adKey.addEventListener("keydown",function(e){if(e.key==="Enter")loadList();});
+var adView="full";
+var FIELDS=[["賣過的產品","賣過的產品"],["從零開發成交的經驗","開發成交經驗"],["一週安排與記錄方式","一週安排與記錄"],["區域開發對象與名單來源","區域開發對象"],["條件相關回答","條件相關回答"],["想問我們的","想問我們的"],["選擇題作答","選擇題作答"]];
+document.getElementById("adViewBar").addEventListener("click",function(e){var b=e.target.closest("[data-view]");if(!b)return;adView=b.dataset.view;this.querySelectorAll("[data-view]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});renderList();});
+function rowHead(r,i){
+  return '<div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(r["姓名"])+'　<span class="muted" style="font-weight:400;font-size:15px">'+esc(r["希望區域"])+'｜'+esc(r["業務經驗"])+'</span></h3>'+
+    '<span class="pill">'+esc(r["版本"])+'</span></div>'+
+    '<p class="muted" style="margin:6px 0 0">'+esc(r["送出時間"])+'　認識 AMA '+esc(r["認識AMA"])+'　業務情境 '+esc(r["業務情境"])+'　'+(r["面試評分"]?'<strong style="color:#1f6f43">已評分</strong>':'尚未評分')+'</p>';
+}
+function rowFull(r){
+  var h=FIELDS.map(function(f){return '<div style="margin-top:12px"><div style="font-weight:700;font-size:15px">'+esc(f[0])+'</div><div style="white-space:pre-wrap">'+esc(r[f[1]]||"（未填）")+'</div></div>';}).join("");
+  h+='<div style="margin-top:12px;background:#f1eff3;border-radius:8px;padding:10px 12px"><div style="font-weight:700;font-size:15px">面試評分'+(r["評分更新時間"]?'<span class="muted" style="font-weight:400">（更新：'+esc(r["評分更新時間"])+'）</span>':'')+'</div><div style="white-space:pre-wrap">'+esc(r["面試評分"]||"尚未評分")+'</div></div>';
+  return h;
+}
 function renderList(){
   document.getElementById("adDetail").innerHTML="";
+  document.getElementById("adViewBar").style.display=adRows.length?"":"none";
   document.getElementById("adList").innerHTML=adRows.length?adRows.map(function(r,i){
-    return '<div class="card" style="cursor:pointer" data-r="'+i+'" tabindex="0" role="button">'+
-      '<div class="row" style="justify-content:space-between"><h3 style="margin:0">'+esc(r["姓名"])+'　<span class="muted" style="font-weight:400;font-size:15px">'+esc(r["希望區域"])+'｜'+esc(r["業務經驗"])+'</span></h3>'+
-      '<span class="pill">'+esc(r["版本"])+'</span></div>'+
-      '<p class="muted" style="margin:6px 0 0">'+esc(r["送出時間"])+'　認識 AMA '+esc(r["認識AMA"])+'　業務情境 '+esc(r["業務情境"])+'　'+(r["面試評分"]?'<strong style="color:#1f6f43">已評分</strong>':'尚未評分')+'</p></div>';
+    if(adView==="brief") return '<div class="card" style="cursor:pointer" data-r="'+i+'" tabindex="0" role="button">'+rowHead(r,i)+'</div>';
+    return '<div class="card">'+rowHead(r,i)+rowFull(r)+'<div class="row no-print" style="margin-top:12px"><button class="btn" data-use="'+i+'">用這位開始評分 →</button></div></div>';
   }).join(""):'<p class="muted">目前還沒有人送出。</p>';
 }
+function useRow(r){
+  if(state.info&&state.info.cName&&state.info.cName!==r["姓名"]&&!confirm("評分表目前是「"+state.info.cName+"」的資料，要清除後改評這位嗎？")) return;
+  state={info:{cName:r["姓名"],cDate:new Date().toISOString().slice(0,10)},adminId:r["編號"]}; save(); location.hash="score"; location.reload();
+}
+document.getElementById("adList").addEventListener("click",function(e){var b=e.target.closest("[data-use]");if(b){e.stopPropagation();useRow(adRows[Number(b.dataset.use)]);}},true);
 function openRow(i){
   var r=adRows[i]; if(!r) return;
   var blocks=[["賣過的產品",r["賣過的產品"]],["選擇題作答",r["選擇題作答"]],["從零開發成交的經驗",r["開發成交經驗"]],["一週安排與記錄方式",r["一週安排與記錄"]],["區域開發對象與名單來源",r["區域開發對象"]],["條件相關回答",r["條件相關回答"]],["想問我們的",r["想問我們的"]]];
@@ -537,10 +558,7 @@ function openRow(i){
     '<p>認識 AMA：<strong>'+esc(r["認識AMA"])+'</strong>　業務情境：<strong>'+esc(r["業務情境"])+'</strong></p></div>'+
     blocks.map(function(b){return '<div class="card"><h3>'+esc(b[0])+'</h3><p style="white-space:pre-wrap;margin:0">'+esc(b[1]||"（未填）")+'</p></div>';}).join("");
   document.getElementById("adBack").addEventListener("click",renderList);
-  document.getElementById("adUse").addEventListener("click",function(){
-    if(state.info&&state.info.cName&&state.info.cName!==r["姓名"]&&!confirm("評分表目前是「"+state.info.cName+"」的資料，要清除後改評這位嗎？")) return;
-    state={info:{cName:r["姓名"],cDate:new Date().toISOString().slice(0,10)},adminId:r["編號"]}; save(); location.hash="score"; location.reload();
-  });
+  document.getElementById("adUse").addEventListener("click",function(){useRow(r);});
   window.scrollTo(0,0);
 }
 document.getElementById("adList").addEventListener("click",function(e){var c=e.target.closest("[data-r]");if(c)openRow(Number(c.dataset.r));});
@@ -556,6 +574,11 @@ document.getElementById("saveScoreBtn").addEventListener("click",function(){
   DIMS.forEach(function(d){lines.push(d[1]+"："+(state.score[d[0]]||"-")+" 分"+(state.dnote[d[0]]?"（"+state.dnote[d[0]].replace(/\s+/g," ")+"）":""));});
   var vs=VETOS.filter(function(v,x){return state.veto[x];}); if(vs.length) lines.push("一票否決："+vs.join("；"));
   if(state.info&&state.info.cSummary) lines.push("結論："+state.info.cSummary);
+  if(state.info&&(state.info.cMode||state.info.cDate)) lines.push("面試方式："+(state.info.cMode||"")+"｜日期："+(state.info.cDate||""));
+  var askedL=Q.map(function(q,k){return state.asked&&state.asked[k]?("第"+(k+1)+"題 "+q[1]+(state.qnote&&state.qnote[k]?"\n　→ "+state.qnote[k].replace(/\s+/g," "):"")):null;}).filter(Boolean);
+  if(askedL.length) lines.push("【問過的題目與筆記】\n"+askedL.join("\n"));
+  var rpL=RP.map(function(x,k){return state.rp&&state.rp[k]?(x[0]+"："+state.rp[k].replace(/\s+/g," ")):null;}).filter(Boolean);
+  if(rpL.length) lines.push("【情境演練筆記】\n"+rpL.join("\n"));
   m.textContent="儲存中…";
   api({action:"saveScore",key:k,id:state.adminId,score:lines.join("\n")}).then(function(j){m.textContent=j.ok?"已存回後台試算表 ✓":(j.error||"儲存失敗");}).catch(function(){m.textContent="連線失敗，請稍後再試。";});
 });
