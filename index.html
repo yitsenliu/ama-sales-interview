@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMA Fans 國內業務面試工具</title>
+<meta name="description" content="AMA Fans 國內業務人員面試：流程、題庫、情境演練與評分表。">
+<style>
+:root{
+  --bg:#f6f5f3; --card:#ffffff; --ink:#24222a; --muted:#5f5b66; --line:#e2dfe6;
+  --brand:#b83a00; --brand-ink:#ffffff; --brand-soft:#fbe9df; --ok:#1f6f43; --ok-soft:#e3f2e8;
+  --warn:#8a5a00; --warn-soft:#fff3d6; --bad:#a1262a; --bad-soft:#fbe4e4;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--brand)}
+header.top{background:#2b2930;color:#fff;position:sticky;top:0;z-index:10}
+.top-inner{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;letter-spacing:.5px;white-space:nowrap}
+.logo span{color:#ff9b66}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{background:transparent;color:#d9d6de;border:0;padding:8px 12px;border-radius:8px;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{background:var(--brand);color:#fff}
+nav.tabs button:focus-visible{outline:2px solid #ff9b66;outline-offset:2px}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+section.panel{display:none}
+section.panel.active{display:block}
+h1{font-size:28px;line-height:1.3;margin:4px 0 8px}
+h2{font-size:22px;margin:28px 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1.4fr 1fr}}
+.hero{display:grid;gap:18px;align-items:center}
+.qr{text-align:center}
+.qr img{width:220px;height:220px;max-width:100%;background:#fff;padding:8px;border:1px solid var(--line);border-radius:12px}
+.qr .url{font-size:13px;word-break:break-all;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid #ff9b66;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;margin:10px 0}
+.note.ok{background:var(--ok-soft);border-color:var(--ok)}
+.note.bad{background:var(--bad-soft);border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{background:#f1eff3;font-weight:600}
+.tablewrap{overflow-x:auto}
+/* steps */
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.step .num{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.step.done .num{background:var(--ok)}
+.step .time{font-size:14px;color:var(--muted);white-space:nowrap}
+.timerbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.clock{font:700 34px/1 ui-monospace,Menlo,monospace;letter-spacing:1px}
+/* questions */
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 10px;overflow:hidden}
+.q-head{display:flex;gap:10px;align-items:flex-start;padding:12px 14px}
+.q-head input[type=checkbox]{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.q-text{flex:1}
+.q-text .cat{font-size:12px;color:var(--brand);font-weight:700}
+.q.asked{border-color:#9cc9ad;background:#f6fbf7}
+details.q-more{border-top:1px dashed var(--line);padding:8px 14px 12px}
+details.q-more summary{cursor:pointer;color:var(--muted);font-size:14px}
+.look{margin:8px 0;font-size:15px}
+textarea,input[type=text],input[type=date]{width:100%;font:inherit;font-size:15px;border:1px solid #cfcbd5;border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+textarea{min-height:60px;resize:vertical}
+label.field{display:block;font-size:14px;color:var(--muted);margin:0 0 4px}
+/* scoring */
+.dim{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.dim-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.scale{display:flex;gap:6px;margin:10px 0 6px}
+.scale label{flex:1;text-align:center;border:1px solid #cfcbd5;border-radius:8px;padding:8px 0;cursor:pointer;font-weight:700;user-select:none}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale input:checked+span{color:#fff}
+.scale label:has(input:checked){background:var(--brand);border-color:var(--brand);color:#fff}
+.scale label:has(input:focus-visible){outline:3px solid #ff9b66;outline-offset:1px}
+.anchors{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:13px;color:var(--muted)}
+.total{position:sticky;bottom:10px;background:#2b2930;color:#fff;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+.total .big{font:700 30px/1 ui-monospace,Menlo,monospace}
+.verdict{padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.v-pass{background:#d7f0df;color:#14532d}.v-fail{background:#fbd5d5;color:#7f1d1d}.v-na{background:#e7e5ea;color:#3a3740}
+.veto label{display:flex;gap:8px;align-items:flex-start;margin:6px 0}
+.veto input{width:20px;height:20px;margin-top:3px;accent-color:var(--bad)}
+footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px}
+@media print{
+  header.top,.no-print,.filters,nav{display:none!important}
+  section.panel{display:block!important;page-break-after:always}
+  body{background:#fff}
+  .card,.q,.dim{box-shadow:none;break-inside:avoid}
+  .total{position:static;background:#fff;color:#000;border:1px solid #000}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="logo">AMA <span>Fans</span>｜國內業務面試</div>
+    <nav class="tabs" role="tablist" aria-label="頁面分區">
+      <button role="tab" data-tab="home" aria-selected="true">首頁</button>
+      <button role="tab" data-tab="flow" aria-selected="false">面試流程</button>
+      <button role="tab" data-tab="questions" aria-selected="false">題庫</button>
+      <button role="tab" data-tab="roleplay" aria-selected="false">情境演練</button>
+      <button role="tab" data-tab="score" aria-selected="false">評分表</button>
+      <button role="tab" data-tab="company" aria-selected="false">公司介紹</button>
+      <button role="tab" data-tab="rules" aria-selected="false">注意事項</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- 首頁 -->
+<section class="panel active" id="home" role="tabpanel">
+  <div class="hero card">
+    <div>
+      <span class="pill">面試官工具・通用版</span>
+      <h1>國內業務人員面試</h1>
+      <p>給面試官用的一站式工具：照流程走、從題庫挑題、做情境演練，最後在評分表打分，系統自動算總分。</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" data-goto="flow">開始面試流程 →</button>
+        <button class="btn ghost" data-goto="score">直接打分</button>
+      </div>
+      <div class="note ok" style="margin-top:14px">勾選與筆記<strong>只存在你這台裝置的瀏覽器</strong>，不會上傳到任何地方；換手機或清除瀏覽資料就會消失，需要留存請按評分表的「複製結果」或「列印」。</div>
+    </div>
+    <div class="qr">
+      <img src="qrcode.svg" alt="本網頁的 QR Code，掃描即可開啟">
+      <p class="url">掃描開啟本頁<br>yitsenliu.github.io/ama-sales-interview</p>
+      <a class="btn ghost no-print" href="qrcode.svg" download="AMA業務面試QRCode.svg">下載 QR Code</a>
+    </div>
+  </div>
+
+  <h2>這個職位</h2>
+  <div class="grid g2">
+    <div class="card"><h3>工作內容</h3><p>在當地開發工廠、倉儲、賣場、學校、公共場域等客戶；約場勘；配合總公司風場規劃、報價與安裝；維護客戶關係。</p></div>
+    <div class="card"><h3>工作方式</h3><p>在當地<strong>完全獨立作業</strong>，不進公司；以 LINE、視訊定期回報。</p></div>
+    <div class="card"><h3>報酬</h3><p><strong>無底薪</strong>，依成交發放獎金（細節依合約）。</p></div>
+    <div class="card"><h3>公司提供與發展</h3><p>前三個月培訓（產品、場勘、AI 工具）、型錄與案例、技術支援、風場模擬。表現理想可談區域主管。</p></div>
+  </div>
+  <div class="note"><strong>開場一定要先講清楚三件事：</strong>① 沒有底薪，收入看成交；② 不到公司上班，自己安排時間但要準時回報；③ 前三個月是培訓與考驗期。</div>
+
+  <h2>怎麼用</h2>
+  <div class="grid g3">
+    <div class="card"><h3>① 面試前</h3><p>看履歷、從「題庫」挑題並勾選，主考官先自己演練一次。</p></div>
+    <div class="card"><h3>② 面試中</h3><p>照「面試流程」計時，問過的題目打勾、記筆記，做 2 題「情境演練」。</p></div>
+    <div class="card"><h3>③ 面試後</h3><p>在「評分表」打分，總分自動算出；複製結果傳給董事長決定。</p></div>
+  </div>
+</section>
+
+<!-- 流程 -->
+<section class="panel" id="flow" role="tabpanel">
+  <h1>面試流程（約 60 分鐘）</h1>
+  <div class="card no-print">
+    <div class="timerbox">
+      <div><div class="muted" style="font-size:14px">面試總計時</div><div class="clock" id="clock">00:00</div></div>
+      <button class="btn" id="tStart">開始</button>
+      <button class="btn ghost" id="tReset">歸零</button>
+    </div>
+  </div>
+  <div id="steps"></div>
+  <h2>視訊面試畫面標準</h2>
+  <div class="card">
+    <ul>
+      <li>雙方都<strong>開鏡頭、正面入鏡</strong>，看得到臉與上半身；不准只開聲音、側臉或背對。</li>
+      <li>光線充足、背景乾淨、環境安靜；不邊開車邊面試。</li>
+      <li>主考官事先測試設備與畫面。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 題庫 -->
+<section class="panel" id="questions" role="tabpanel">
+  <h1>題庫</h1>
+  <p class="muted">每類挑 2–3 題。每題都請對方<strong>舉真實例子</strong>，再追問：「當時是誰？你做了哪一步？多久成交？金額大概多少？」答不出細節的，多半不是自己做的。點「要看什麼」展開提示與筆記。</p>
+  <div class="filters" id="filters" role="group" aria-label="題目分類"></div>
+  <div class="row no-print" style="margin-bottom:10px"><span class="muted" id="askedCount"></span></div>
+  <div id="qlist"></div>
+</section>
+
+<!-- 情境 -->
+<section class="panel" id="roleplay" role="tabpanel">
+  <h1>情境演練</h1>
+  <p class="muted">主考官扮客戶，至少做 2 題。重點看反應與推進方式，不是看對產品多熟。</p>
+  <div id="rplist"></div>
+</section>
+
+<!-- 評分 -->
+<section class="panel" id="score" role="tabpanel">
+  <h1>評分表</h1>
+  <div class="card">
+    <div class="grid g2">
+      <div><label class="field" for="cName">應徵者（可只寫代號）</label><input type="text" id="cName" autocomplete="off"></div>
+      <div><label class="field" for="cDate">面試日期</label><input type="date" id="cDate"></div>
+      <div><label class="field" for="cInterviewer">面試官</label><input type="text" id="cInterviewer" autocomplete="off"></div>
+      <div><label class="field" for="cMode">面試方式</label><input type="text" id="cMode" placeholder="面談／視訊" autocomplete="off"></div>
+    </div>
+  </div>
+  <p class="muted">每項 1–5 分。總分＝各項分數 × 權重加總 × 20（滿分 100），建議門檻 70 分；最後由董事長決定。</p>
+  <div id="dims"></div>
+
+  <h2>一票否決（有任一項就不進下一關）</h2>
+  <div class="card veto" id="vetos"></div>
+
+  <h2>結論</h2>
+  <div class="card">
+    <label class="field" for="cSummary">一句話結論與理由（建議錄取／再談一次／不錄取）</label>
+    <textarea id="cSummary"></textarea>
+  </div>
+
+  <div class="total">
+    <div><div style="font-size:13px;opacity:.8">總分</div><div class="big" id="totalNum">—</div></div>
+    <span class="verdict v-na" id="verdict">尚未評完</span>
+    <div class="row no-print">
+      <button class="btn" id="copyBtn">複製結果</button>
+      <button class="btn ghost" onclick="window.print()">列印</button>
+      <button class="btn ghost" id="clearBtn">清除重填</button>
+    </div>
+  </div>
+  <p id="copyMsg" class="muted" role="status" style="margin-top:8px"></p>
+</section>
+
+<!-- 公司 -->
+<section class="panel" id="company" role="tabpanel">
+  <h1>公司介紹（主考官參考答案）</h1>
+  <p class="muted">面試中先問對方了解多少，再照下表介紹，最後請他用自己的話講回來。</p>
+  <div class="card tablewrap"><table id="companyTable"></table></div>
+  <div class="note bad"><strong>對客戶的說話底線：</strong>「體感降 6 度」「節能 60%」是官網行銷說法，不可對個別客戶保證；效果要經場勘與量測才能說。</div>
+</section>
+
+<!-- 注意事項 -->
+<section class="panel" id="rules" role="tabpanel">
+  <h1>注意事項</h1>
+  <div class="card">
+    <h3>不可以問、也不能拿來評分（就業服務法第 5 條）</h3>
+    <p>年齡、性別、婚姻、懷孕或生育計畫、家庭狀況、宗教、政黨、籍貫、種族、容貌、身心障礙、星座血型、工會身分。</p>
+    <p class="muted">可以問「每週能投入多少時間」，但不要追問「你家裡誰要照顧」。</p>
+  </div>
+  <div class="card">
+    <h3>不問罐頭題</h3>
+    <p>自我介紹、優缺點、五年規劃、為什麼想加入——誰都背得出來，分辨不出能力。改問具體經驗與做法。</p>
+  </div>
+  <div class="card">
+    <h3>面試後</h3>
+    <ol>
+      <li>當天各面試官各自評分，再對照討論。</li>
+      <li>結果交董事長決定。</li>
+      <li><strong>3 個工作天內</strong>回覆應徵者——我們要求對方回覆快，自己也要做到。</li>
+      <li>錄取者安排前三個月培訓與每月目標。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>前三個月考核（範例）</h3>
+    <div class="tablewrap"><table>
+      <tr><th>月份</th><th>目標</th></tr>
+      <tr><td>第 1 個月</td><td>完成產品與場勘培訓；建立 50 家潛在客戶名單；每週準時回報</td></tr>
+      <tr><td>第 2 個月</td><td>約到 5 次場勘；送出 3 份報價</td></tr>
+      <tr><td>第 3 個月</td><td>至少 1 張成交；評估是否續約、是否進入主管培養</td></tr>
+    </table></div>
+  </div>
+  <div class="card">
+    <h3>用 AI 幫忙：依履歷出 5 題</h3>
+    <p class="muted">把履歷（先遮掉身分證字號、住址等個資）和職位說明一起交給 AI：</p>
+    <textarea readonly id="aiPrompt" style="min-height:190px">你是招募面試官。以下是職位說明和一份應徵者履歷。
+請依履歷中「具體寫到的經歷或成果」，出 5 題面試追問。
+規則：
+1. 每題都要指出是根據履歷哪一句。
+2. 每題寫出「要分辨什麼」（例如：是自己開發的客戶還是公司分配的）。
+3. 不問自我介紹、優缺點、五年規劃這種罐頭題。
+4. 不問年齡、婚姻、家庭、健康、宗教、政治立場。</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="copyPrompt">複製指令</button><span class="muted" id="promptMsg" role="status"></span></div>
+  </div>
+</section>
+</main>
+<footer>AMA Fans 國際精工｜國內業務面試工具 通用版 v1｜2026-12-09</footer>
+
+<script>
+(function(){
+"use strict";
+var KEY="ama-sales-interview-v1";
+var state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){state={};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ---------- 分頁 ---------- */
+var tabs=document.querySelectorAll("nav.tabs button");
+function show(id){
+  tabs.forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===id?"true":"false");});
+  document.querySelectorAll("section.panel").forEach(function(p){p.classList.toggle("active",p.id===id);});
+  if(location.hash!=="#"+id) history.replaceState(null,"","#"+id);
+  window.scrollTo(0,0);
+}
+tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.tab);});});
+document.querySelectorAll("[data-goto]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.goto);});});
+var h=location.hash.slice(1); if(document.getElementById(h)&&document.getElementById(h).classList.contains("panel")) show(h);
+
+/* ---------- 流程 ---------- */
+var STEPS=[
+ ["開場","5 分","介紹 AMA 與職缺；先講清楚「無底薪、不進公司、前三個月考驗期」，問對方能不能接受。"],
+ ["經歷驗證","15 分","題庫 A、B 類：過去怎麼開發客戶、怎麼自我管理。"],
+ ["投入程度","10 分","題庫 C 類：可投入時間、其他工作、收入規劃。"],
+ ["情境演練","15 分","主考官扮客戶，至少做 2 題。"],
+ ["學習力與公司了解","8 分","題庫 E、F 類：先問他對公司的了解，再用「公司介紹」講一次，請他講回來。"],
+ ["對方提問","5 分","讓對方問。看他問什麼：只問錢，還是問客戶、產品、支援？"],
+ ["收尾","5 分","說明下一步與回覆時間；請他面試後 24 小時內主動傳一則心得或問題（直接測回覆與主動性）。"],
+ ["評分","面試後當天","每位面試官各自在「評分表」打分，再對照討論；結果交董事長決定。"]
+];
+state.steps=state.steps||{};
+var stepsEl=document.getElementById("steps");
+stepsEl.innerHTML=STEPS.map(function(s,i){
+  return '<div class="card step'+(state.steps[i]?' done':'')+'" data-i="'+i+'"><div class="num">'+(i+1)+'</div>'+
+  '<div><h3>'+esc(s[0])+'</h3><p class="muted" style="margin:0">'+esc(s[2])+'</p></div>'+
+  '<div style="text-align:right"><div class="time">'+esc(s[1])+'</div><label class="no-print" style="font-size:14px;cursor:pointer"><input type="checkbox" '+(state.steps[i]?'checked':'')+'> 完成</label></div></div>';
+}).join("");
+stepsEl.addEventListener("change",function(e){
+  var card=e.target.closest(".step"); if(!card) return;
+  var i=card.dataset.i; state.steps[i]=e.target.checked; card.classList.toggle("done",e.target.checked); save();
+});
+/* 計時 */
+var t0=null,acc=state.timerAcc||0,iv=null,clock=document.getElementById("clock"),tStart=document.getElementById("tStart");
+function fmt(ms){var s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function tick(){clock.textContent=fmt(acc+(t0?Date.now()-t0:0));}
+tick();
+tStart.addEventListener("click",function(){
+  if(t0){acc+=Date.now()-t0;t0=null;clearInterval(iv);tStart.textContent="繼續";state.timerAcc=acc;save();}
+  else{t0=Date.now();iv=setInterval(tick,500);tStart.textContent="暫停";}
+});
+document.getElementById("tReset").addEventListener("click",function(){t0=null;acc=0;clearInterval(iv);state.timerAcc=0;save();tStart.textContent="開始";tick();});
+
+/* ---------- 題庫 ---------- */
+var CATS={A:"開發客戶與在地經營",B:"自律與獨立作業",C:"投入程度與條件",D:"銷售技巧",E:"學習力與工具",F:"公司基礎了解"};
+var Q=[
+ ["A","請講一個你從零開始開發、最後成交的客戶。你怎麼找到他？第一次怎麼聯絡？花了多久成交？","是自己開發還是公司分配的；能不能講出時間與步驟。"],
+ ["A","如果明天開始在你的區域跑業務，第一個月會先去找哪些對象？名單從哪裡來？","對當地產業的熟悉度（工廠、倉儲、畜牧、賣場、學校、市場、宮廟廣場）；有沒有具體管道（工業區、公會、商會、BNI、扶輪社、水電與鐵皮包商）。"],
+ ["A","你在當地叫得出名字、可以直接打電話的老闆或採購大概有幾位？是哪些行業？","在地人脈是真的還是講好聽的。"],
+ ["A","你過去有沒有搭配別的廠商或師傅（水電、鐵皮、空調）一起接案？怎麼分工、怎麼分潤？","會不會用合作夥伴放大業績。"],
+ ["B","以前沒人盯你的時候，你一週的工作怎麼排？拿最近一週來說。","說得出具體行程，而不是「看情況」。"],
+ ["B","你用什麼方式記錄客戶和進度？可以給我們看一下嗎（手機裡的表、筆記、LINE 記事本都可以）？","有沒有真的在用的系統；當場拿得出來最好。"],
+ ["B","講一次你業績很差的月份。你當時怎麼發現、做了什麼調整？","遇到低潮是自己找方法，還是怪環境。"],
+ ["B","如果我們要求每週五傳一份週報（拜訪幾家、約到幾個場勘、下週計畫），你覺得可以嗎？以前有這樣做過嗎？","對回報的態度。"],
+ ["C","你目前還有在做其他工作或賣其他產品嗎？每週可以花多少時間在 AMA？","時間分配是否實際。有兼職不一定扣分，但要說得清楚。"],
+ ["C","沒有底薪的情況下，你預計第幾個月開始有收入？這段時間你怎麼安排開支？","有沒有想過現實面；只問規劃，不追問家庭細節。"],
+ ["C","你覺得一張大風扇的案子，從第一次接觸到成交大概要多久？你能等嗎？","對 B2B 長週期銷售的耐心（工廠案常需 1–3 個月以上）。"],
+ ["C","如果做得好，你希望半年後是什麼樣子？帶團隊、自己開公司，還是穩定當業務？","動機是否和「區域主管」的發展路線一致。"],
+ ["D","客戶說：「我裝工業扇就好，便宜很多。」你怎麼回？","先問清楚空間與問題，而不是急著比價。好答案會講到大空間氣流、噪音、用電、維護、使用年限，再邀約場勘。"],
+ ["D","客戶說：「我們有冷氣了，不需要。」你怎麼回？","知不知道風扇可以和空調搭配，讓冷氣更均勻、可調高設定溫度；不能說成「風扇能取代冷氣」。"],
+ ["D","客戶說：「報價我看過了，再考慮。」之後你會怎麼跟進？","有沒有具體的跟進節奏與理由，不是只會一直催。"],
+ ["D","你覺得第一次拜訪最重要的目標是什麼？","好答案是「了解問題、約到場勘」，不是「當場成交」。"],
+ ["E","講一個你最近自己學會的新東西（產品、工具、技能都可以）。怎麼學的？花多久？","學習方法與速度。"],
+ ["E","你有用過 ChatGPT 或其他 AI 嗎？用在什麼地方？","對 AI 培訓的接受度。沒用過不扣分，但要願意學。"],
+ ["E","（面試中段先花 2 分鐘介紹 AMA 大風扇與場勘流程，後段）請你用自己的話，把剛剛聽到的介紹講給我聽。","理解與表達能力，模擬他之後怎麼對客戶介紹。"],
+ ["F","你來之前，對我們公司有哪些了解？從哪裡看到的？","有沒有主動查資料；講得出產品或案例的加分。"],
+ ["F","你覺得我們的大風扇，和一般工業扇最大的差別是什麼？","有沒有抓到「大空間、低轉速、大風量、整體循環」的概念。"],
+ ["F","我們的產品大概可以用在哪些地方？你在當地想得到哪些對象？","能不能把產品和當地場域連起來。"],
+ ["F","我們除了賣風扇，還提供哪些服務？","知不知道免費場勘、風場模擬、安裝與售後；這是業務最重要的切入點。"]
+];
+state.asked=state.asked||{}; state.qnote=state.qnote||{};
+var curCat="all";
+var filtersEl=document.getElementById("filters");
+var fbtns=[["all","全部"]].concat(Object.keys(CATS).map(function(k){return [k,k+". "+CATS[k]];}));
+filtersEl.innerHTML=fbtns.map(function(f){return '<button type="button" data-cat="'+f[0]+'" aria-pressed="'+(f[0]==="all")+'">'+esc(f[1])+'</button>';}).join("")+'<button type="button" data-cat="asked" aria-pressed="false">只看已勾選</button>';
+filtersEl.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return; curCat=b.dataset.cat;
+  filtersEl.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+  renderQ();
+});
+var qlist=document.getElementById("qlist");
+function renderQ(){
+  qlist.innerHTML=Q.map(function(q,i){
+    var show=curCat==="all"||curCat===q[0]||(curCat==="asked"&&state.asked[i]);
+    if(!show) return "";
+    var a=!!state.asked[i];
+    return '<div class="q'+(a?' asked':'')+'" data-i="'+i+'"><div class="q-head"><input type="checkbox" aria-label="已問第'+(i+1)+'題" '+(a?'checked':'')+'>'+
+      '<div class="q-text"><div class="cat">'+q[0]+'. '+esc(CATS[q[0]])+'｜第 '+(i+1)+' 題</div>'+esc(q[1])+'</div></div>'+
+      '<details class="q-more"><summary>要看什麼／筆記</summary><p class="look"><strong>要看：</strong>'+esc(q[2])+'</p>'+
+      '<label class="field" for="qn'+i+'">筆記（對方怎麼答）</label><textarea id="qn'+i+'" data-note="'+i+'">'+esc(state.qnote[i]||"")+'</textarea></details></div>';
+  }).join("")||'<p class="muted">這個分類目前沒有題目。</p>';
+  var n=Object.keys(state.asked).filter(function(k){return state.asked[k];}).length;
+  document.getElementById("askedCount").textContent="已勾選 "+n+" / "+Q.length+" 題";
+}
+qlist.addEventListener("change",function(e){
+  if(e.target.type==="checkbox"){var c=e.target.closest(".q"),i=c.dataset.i;state.asked[i]=e.target.checked;c.classList.toggle("asked",e.target.checked);save();
+    var n=Object.keys(state.asked).filter(function(k){return state.asked[k];}).length;document.getElementById("askedCount").textContent="已勾選 "+n+" / "+Q.length+" 題";}
+});
+qlist.addEventListener("input",function(e){if(e.target.dataset.note!==undefined){state.qnote[e.target.dataset.note]=e.target.value;save();}});
+renderQ();
+
+/* ---------- 情境 ---------- */
+var RP=[
+ ["情境 1：電話約場勘","「你拿到工業區一家金屬加工廠老闆的電話，廠房很熱、員工抱怨。請直接打給我（我是老闆），目標是約到場勘。」","開場 30 秒內講不講得清楚來意；會不會問廠房大小、高度、熱源、幾個人在作業；能不能約到具體時間。"],
+ ["情境 2：現場第一次拜訪","「你到了一間 3,000 坪的物流倉，主管帶你走一圈。你會問哪些問題、看哪些地方？」","有沒有想到場勘重點：淨高、面積、屋頂結構（鋼構、樑位）、障礙物（貨架、照明、消防灑水、天車、管線）、熱源位置、人員作業區、電源位置、有無空調、作業時段。說得出一半以上就算有概念，入職後會再培訓。"],
+ ["情境 3：處理價格異議","「我是養雞場老闆，我覺得一台大風扇的價錢可以買十幾台工業扇。」","會不會從使用成本、耐用年限、耗電、維護和實際效果來談；有沒有亂承諾數字。"],
+ ["情境 4：客戶要求殺價","「你給我打八折，我今天就簽。」","會不會自己亂答應。正確做法是確認條件後回報公司，不越權。"]
+];
+state.rp=state.rp||{};
+document.getElementById("rplist").innerHTML=RP.map(function(r,i){
+  return '<div class="card"><h3>'+esc(r[0])+'</h3><p>'+esc(r[1])+'</p><p class="look"><strong>要看：</strong>'+esc(r[2])+'</p>'+
+  '<label class="field" for="rp'+i+'">筆記</label><textarea id="rp'+i+'" data-rp="'+i+'">'+esc(state.rp[i]||"")+'</textarea></div>';
+}).join("");
+document.getElementById("rplist").addEventListener("input",function(e){if(e.target.dataset.rp!==undefined){state.rp[e.target.dataset.rp]=e.target.value;save();}});
+
+/* ---------- 評分 ---------- */
+var DIMS=[
+ ["self","自律與獨立作業",0.25,"說不出自己怎麼安排一週；靠別人盯","有基本行程管理","有具體方法（拜訪表、週目標、記錄），舉得出例子"],
+ ["dev","開發客戶與在地經營",0.25,"只等客人上門；當地沒有人脈","有一些當地客戶或產業人脈","說得出具體名單類型、開發管道與成交過程"],
+ ["sell","銷售技巧",0.20,"一開口就推產品、講價格","會問需求","先問清楚需求，會處理「太貴」「再考慮」，知道怎麼推進到約場勘"],
+ ["comm","回覆與溝通",0.15,"回答繞圈、答非所問；面試後不回覆","回答清楚","簡潔、準時、主動回報；面試後 24 小時內主動聯絡"],
+ ["learn","學習力與事前準備",0.15,"沒看過公司資料；排斥新工具","大概知道公司做什麼；願意學","事先查過產品或案例；聽完介紹能講回來；已在用 AI 等工具"]
+];
+var VETOS=["不能接受無底薪／獎金制，卻不說清楚，想之後再談。","面試遲到又沒先通知；視訊不開鏡頭。","情境演練時對客戶誇大或亂承諾（例如「保證省電 60%」「一定降 6 度」）。"];
+state.score=state.score||{}; state.dnote=state.dnote||{}; state.veto=state.veto||{}; state.info=state.info||{};
+document.getElementById("dims").innerHTML=DIMS.map(function(d){
+  var opts=[1,2,3,4,5].map(function(n){return '<label><input type="radio" name="d_'+d[0]+'" value="'+n+'" '+(state.score[d[0]]==n?'checked':'')+'><span>'+n+'</span></label>';}).join("");
+  return '<div class="dim"><div class="dim-top"><h3>'+esc(d[1])+'</h3><span class="pill">權重 '+Math.round(d[2]*100)+'%</span></div>'+
+    '<div class="scale" role="radiogroup" aria-label="'+esc(d[1])+' 分數">'+opts+'</div>'+
+    '<div class="anchors"><div><strong>1 分</strong>　'+esc(d[3])+'</div><div><strong>3 分</strong>　'+esc(d[4])+'</div><div><strong>5 分</strong>　'+esc(d[5])+'</div></div>'+
+    '<label class="field" for="dn_'+d[0]+'" style="margin-top:8px">證據（對方說了什麼、做了什麼）</label><textarea id="dn_'+d[0]+'" data-dnote="'+d[0]+'">'+esc(state.dnote[d[0]]||"")+'</textarea></div>';
+}).join("");
+document.getElementById("vetos").innerHTML=VETOS.map(function(v,i){return '<label><input type="checkbox" data-veto="'+i+'" '+(state.veto[i]?'checked':'')+'><span>'+esc(v)+'</span></label>';}).join("");
+["cName","cDate","cInterviewer","cMode","cSummary"].forEach(function(id){
+  var el=document.getElementById(id); el.value=state.info[id]||"";
+  el.addEventListener("input",function(){state.info[id]=el.value;save();});
+});
+function calc(){
+  var done=DIMS.every(function(d){return state.score[d[0]];});
+  var sum=DIMS.reduce(function(s,d){return s+(Number(state.score[d[0]])||0)*d[2];},0);
+  var total=Math.round(sum*20*10)/10;
+  var vetoed=Object.keys(state.veto).some(function(k){return state.veto[k];});
+  var tn=document.getElementById("totalNum"),vd=document.getElementById("verdict");
+  tn.textContent=done?total:(sum?total+"…":"—");
+  if(vetoed){vd.className="verdict v-fail";vd.textContent="一票否決";}
+  else if(!done){vd.className="verdict v-na";vd.textContent="尚未評完";}
+  else if(total>=70){vd.className="verdict v-pass";vd.textContent="達門檻（建議進下一關）";}
+  else{vd.className="verdict v-fail";vd.textContent="未達門檻 70";}
+  return {done:done,total:total,vetoed:vetoed,verdict:vd.textContent};
+}
+var scoreEl=document.getElementById("score");
+scoreEl.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.type==="radio"){state.score[t.name.slice(2)]=Number(t.value);}
+  if(t.dataset.veto!==undefined){state.veto[t.dataset.veto]=t.checked;}
+  save();calc();
+});
+scoreEl.addEventListener("input",function(e){if(e.target.dataset.dnote!==undefined){state.dnote[e.target.dataset.dnote]=e.target.value;save();}});
+calc();
+
+function copyText(txt,msgEl,okMsg){
+  function ok(){msgEl.textContent=okMsg;setTimeout(function(){msgEl.textContent="";},3000);}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(txt).then(ok,fallback);}else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){msgEl.textContent="無法自動複製，請手動選取。";}document.body.removeChild(ta);}
+}
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var r=calc(),i=state.info,lines=[];
+  lines.push("【AMA 國內業務面試結果】");
+  lines.push("應徵者："+(i.cName||"（未填）")+"｜日期："+(i.cDate||"")+"｜面試官："+(i.cInterviewer||"")+"｜方式："+(i.cMode||""));
+  lines.push("總分："+(r.done?r.total:"未評完")+"／100｜判定："+r.verdict);
+  DIMS.forEach(function(d){lines.push("・"+d[1]+"（"+Math.round(d[2]*100)+"%）："+(state.score[d[0]]||"-")+" 分"+(state.dnote[d[0]]?"｜證據："+state.dnote[d[0]].replace(/\s+/g," "):""));});
+  var vs=VETOS.filter(function(v,k){return state.veto[k];});
+  lines.push("一票否決："+(vs.length?vs.join("；"):"無"));
+  if(i.cSummary) lines.push("結論："+i.cSummary);
+  var asked=Q.map(function(q,k){return state.asked[k]?("第"+(k+1)+"題"+(state.qnote[k]?"："+state.qnote[k].replace(/\s+/g," "):"")):null;}).filter(Boolean);
+  if(asked.length) lines.push("已問題目："+asked.join("｜"));
+  copyText(lines.join("\n"),document.getElementById("copyMsg"),"已複製，可以貼到 LINE 給董事長。");
+});
+document.getElementById("clearBtn").addEventListener("click",function(){
+  if(!confirm("確定清除這位應徵者的所有勾選、分數與筆記？清除後無法復原。")) return;
+  state={}; save(); location.reload();
+});
+document.getElementById("copyPrompt").addEventListener("click",function(){copyText(document.getElementById("aiPrompt").value,document.getElementById("promptMsg"),"已複製");});
+
+/* ---------- 公司 ---------- */
+var CO=[
+ ["公司與品牌","國際精工，品牌 AMA Fans，董事長李茂碷；100% 台灣設計、台灣製造。"],
+ ["核心理念","「百年不壞」：只有符合最嚴格的標準，才能成為百年後仍然運轉的風扇。"],
+ ["主力技術","HVLS（高風量、低轉速）；PMSM 永磁直驅馬達，不用齒輪箱，不漏油、低維護、安靜。"],
+ ["產品線","直升機大吊扇 AH-515／AH-715（大型廠房、倉儲）｜舒服大風扇 AE-300（4 米以下空間）／AE-400（6 米以下空間）｜排熱好省扇 AER-300（反轉把熱氣往上帶出）｜擎天大立扇 AES-400｜移動坦克扇 AETM-130／AETM-200（不能吊掛、租用廠房、作業區常變動時）｜節能通風換氣設備。"],
+ ["服務流程","預約諮詢 → 全台免費場勘 → 西門子 FloEFD 風場模擬規劃 → 報價 → 施工安裝 → 驗收教學 → 售後保固。"],
+ ["保固","官網資料：台灣整機三年保固、馬達十年保固（實際以合約為準）。"],
+ ["案例","酷澎倉儲、全聯物流岡山廠、高雄鼎山家樂福、世貿味屋美饌廣場、台灣麗偉、輝庭企業、台南大橋國中風雨球場、樹林保安市場、樹德半山夢工廠、南華大學圖書館（各案服務範圍不同）。"],
+ ["品牌方向","2024 年起「Enjoy to Zero」：節能 × 智慧 × 永續；從賣風扇轉向「環流大風場訂閱服務」與 ESG 節能方案；與上緯投控合作可回收複材扇葉。"]
+];
+document.getElementById("companyTable").innerHTML='<tr><th style="width:22%">主題</th><th>重點</th></tr>'+CO.map(function(c){return '<tr><td><strong>'+esc(c[0])+'</strong></td><td>'+esc(c[1])+'</td></tr>';}).join("");
+})();
+</script>
+</body>
+</html>
