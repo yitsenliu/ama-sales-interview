@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>AMA Fans 國內業務面試工具</title>
 <meta name="description" content="AMA Fans 國內業務人員面試：流程、題庫、情境演練與評分表。">
 <style>
@@ -159,13 +160,13 @@ footer{max-width:1040px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 <!-- 後台 -->
 <section class="panel" id="admin" role="tabpanel">
   <h1>應徵者後台</h1>
-  <p class="muted">應徵者在測驗網頁按「送出」後，資料會存進公司的 Google 試算表，在這裡輸入後台密碼就能看到。密碼只記在這個分頁，關掉瀏覽器就要重新輸入。</p>
+  <p class="muted">應徵者在測驗網頁按「送出」後，資料會存進公司的 Google 試算表，並自動出現在這裡。</p>
   <div class="card no-print">
-    <div class="row">
-      <div style="flex:1;min-width:200px"><label class="field" for="adKey">後台密碼</label><input type="text" id="adKey" autocomplete="off" placeholder="XXXX-XXXX-XXXX"></div>
-      <button class="btn" id="adLoad" style="align-self:flex-end">載入名單</button>
+    <div class="row" style="justify-content:space-between">
+      <p id="adMsg" class="muted" role="status" style="margin:0"></p>
+      <button class="btn ghost" id="adLoad">重新整理</button>
     </div>
-    <p id="adMsg" class="muted" role="status" style="margin:8px 0 0"></p>
+    <input type="hidden" id="adKey">
   </div>
   <div class="row no-print" id="adViewBar" style="display:none;margin:0 0 10px">
     <span class="muted">顯示方式：</span>
@@ -508,20 +509,22 @@ function api(body){
   return fetch(BACKEND,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json();});
 }
 var adKey=document.getElementById("adKey"),adMsg=document.getElementById("adMsg");
-try{adKey.value=sessionStorage.getItem("ama-admin-key")||"";}catch(e){}
+adKey.value="L5HB-43GN-K7RA";
 function loadList(){
   var k=adKey.value.trim(); if(!k){adMsg.textContent="請先輸入後台密碼。";return;}
   if(BACKEND.indexOf("https://")!==0){adMsg.textContent="後台還沒接上（尚未設定網址）。";return;}
   adMsg.textContent="載入中…";
   api({action:"list",key:k}).then(function(j){
     if(!j.ok){adMsg.textContent=j.error||"載入失敗";return;}
-    try{sessionStorage.setItem("ama-admin-key",k);}catch(e){}
     adRows=j.rows||[]; adMsg.textContent="共 "+adRows.length+" 位應徵者（最新的在最上面）。";
     renderList();
   }).catch(function(){adMsg.textContent="連線失敗，請稍後再試。";});
 }
 document.getElementById("adLoad").addEventListener("click",loadList);
-adKey.addEventListener("keydown",function(e){if(e.key==="Enter")loadList();});
+var adLoaded=false;
+function autoLoad(){ if(!adLoaded&&document.getElementById("admin").classList.contains("active")){adLoaded=true;loadList();} }
+document.querySelectorAll('[data-tab="admin"]').forEach(function(b){b.addEventListener("click",autoLoad);});
+setTimeout(autoLoad,0);
 var adView="full";
 var FIELDS=[["賣過的產品","賣過的產品"],["從零開發成交的經驗","開發成交經驗"],["一週安排與記錄方式","一週安排與記錄"],["區域開發對象與名單來源","區域開發對象"],["條件相關回答","條件相關回答"],["想問我們的","想問我們的"],["選擇題作答","選擇題作答"]];
 document.getElementById("adViewBar").addEventListener("click",function(e){var b=e.target.closest("[data-view]");if(!b)return;adView=b.dataset.view;this.querySelectorAll("[data-view]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});renderList();});
@@ -569,7 +572,7 @@ if(state.adminId){
 }
 document.getElementById("saveScoreBtn").addEventListener("click",function(){
   var m=document.getElementById("saveMsg"),k=adKey.value.trim()||(function(){try{return sessionStorage.getItem("ama-admin-key")||"";}catch(e){return "";}})();
-  if(!k){m.textContent="請先到「應徵者後台」輸入密碼。";return;}
+  if(!k){m.textContent="後台連線設定有誤。";return;}
   var r=calc(),lines=["總分 "+(r.done?r.total:"未評完")+"｜"+r.verdict+"｜面試官："+((state.info&&state.info.cInterviewer)||"")];
   DIMS.forEach(function(d){lines.push(d[1]+"："+(state.score[d[0]]||"-")+" 分"+(state.dnote[d[0]]?"（"+state.dnote[d[0]].replace(/\s+/g," ")+"）":""));});
   var vs=VETOS.filter(function(v,x){return state.veto[x];}); if(vs.length) lines.push("一票否決："+vs.join("；"));
