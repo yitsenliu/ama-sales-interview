@@ -498,7 +498,7 @@ document.getElementById("clearBtn").addEventListener("click",function(){
 document.getElementById("copyPrompt").addEventListener("click",function(){copyText(document.getElementById("aiPrompt").value,document.getElementById("promptMsg"),"已複製");});
 
 /* ---------- 後台 ---------- */
-var BACKEND="__BACKEND_URL__";
+var BACKEND="https://script.google.com/macros/s/AKfycbyl5xlBMzyapBdpJtJl3ywvwOcBWvdVp1Nrv1QQRp3DHx4Cy1tc4k5c4-5XVvB9jbW4mg/exec";
 var adRows=[];
 function api(body){
   return fetch(BACKEND,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)}).then(function(r){return r.json();});
